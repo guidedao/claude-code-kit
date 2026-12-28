@@ -47,7 +47,15 @@ jobs:
 
       - name: Проверки набора в копии
         working-directory: dst
+        # start/verify.py создаёт временный репозиторий для каждого модуля.
+        # У чистого runner нет автора Git. Настройки действуют только на этом шаге.
+        env:
+          GIT_AUTHOR_NAME: guidedao
+          GIT_AUTHOR_EMAIL: 7037569+guidedao@users.noreply.github.com
+          GIT_COMMITTER_NAME: guidedao
+          GIT_COMMITTER_EMAIL: 7037569+guidedao@users.noreply.github.com
         run: |
+          set -o pipefail
           python3 -m unittest discover -s tests
           python3 start/verify.py | tee ../verify.log
           grep -q "Итог: всё сходится" ../verify.log
