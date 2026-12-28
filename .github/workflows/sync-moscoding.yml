@@ -70,11 +70,15 @@ jobs:
             echo "Копия уже совпадает с набором"
             exit 0
           fi
-          # Сообщение — заголовки коммитов этого пуша (или последнего коммита при ручном запуске), без имени Guide DAO.
+          # GitHub добавляет в заголовок слияния имя владельца и ветку.
+          # Берём заголовки самих изменений, при ручном запуске только последний.
           if [ -n "$BEFORE" ] && git -C ../src cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            git -C ../src log --reverse --format=%s "$BEFORE..HEAD" > ../subjects
+            git -C ../src log --no-merges --reverse --format=%s "$BEFORE..HEAD" > ../subjects
           else
-            git -C ../src log -1 --format=%s > ../subjects
+            git -C ../src log --no-merges -1 --format=%s > ../subjects
+          fi
+          if [ ! -s ../subjects ]; then
+            echo 'Обновление учебного набора' > ../subjects
           fi
           python3 ../src/.github/sync/moscoding_copy.py --message < ../subjects > ../message
           git -c user.name="Moscow Coding School" -c user.email=yo@moscoding.ru commit -q -F ../message
